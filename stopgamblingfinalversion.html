@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The 100-Step Gambling Recovery Hub</title>
+    <style>
+        :root {
+            --bg-color: #f7fafc;
+            --primary: #1a365d;
+            --accent: #2c7a7b;
+            --text: #2d3748;
+            --card-bg: #ffffff;
+            
+            /* Pillar Colors */
+            --p1-color: #e53e3e;
+            --p2-color: #3182ce;
+            --p3-color: #319795;
+            --p4-color: #805ad5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text); line-height: 1.5; padding-bottom: 60px; }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #2a4365 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        header h1 { font-size: 2.3rem; margin-bottom: 10px; font-weight: 800; }
+        header p { font-size: 1.1rem; max-width: 700px; margin: 0 auto; opacity: 0.9; }
+
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        .welcome-box {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border-left: 4px solid var(--accent);
+        }
+        .welcome-box h3 { color: var(--primary); margin-bottom: 5px; }
+
+        /* Accordion Structure */
+        .pillar {
+            background: var(--card-bg);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .pillar-header {
+            padding: 20px;
+            color: white;
+            cursor: pointer;
+            font-size: 1.3rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+
+        .p1 { background-color: var(--p1-color); }
+        .p2 { background-color: var(--p2-color); }
+        .p3 { background-color: var(--p3-color); }
+        .p4 { background-color: var(--p4-color); }
+
+        .pillar-content {
+            display: none;
+            padding: 20px;
+            background: #fff;
+        }
+
+        /* Step List Styling */
+        .steps-list { list-style: none; }
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px 10px;
+            border-bottom: 1px solid #edf2f7;
+            transition: background 0.2s;
+        }
+        .step-item:last-child { border-bottom: none; }
+        .step-item:hover { background-color: #f7fafc; }
+
+        .step-number {
+            font-weight: bold;
+            background: #edf2f7;
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-right: 15px;
+            font-size: 0.85rem;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .step-text h4 { color: var(--primary); font-size: 1.05rem; margin-bottom: 4px; }
+        .step-text p { color: #4a5568; font-size: 0.95rem; }
+
+        footer { text-align: center; margin-top: 60px; font-size: 0.85rem; color: #718096; padding: 20px; }
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>The Road to Freedom</h1>
+        <p>A comprehensive, 100-step clinical and strategic framework to systematically halt and overcome gambling addiction.</p>
+    </header>
+
+    <div class="container">
+        <div class="welcome-box">
+            <h3>Your Private Recovery Roadmap</h3>
+            <p>Gambling addiction is a neurobiological pattern, not a moral failure. Click on any of the four structural pillars below to explore the detailed, step-by-step path toward reclaiming your autonomy.</p>
+        </div>
+
+        <!-- PILLAR 1 -->
+        <div class="pillar">
+            <div class="pillar-header p1" onclick="togglePillar('p1-content')">
+                <span>Phase 1: Immediate Barriers & Damage Control (Steps 1-25)</span>
+                <span>Expand / Collapse ▼</span>
+            </div>
+            <div id="p1-content" class="pillar-content">
+                <ul class="steps-list">
+                    <li class="step-item"><span class="step-number">1</span><div class="step-text"><h4>The Decree of Intent</h4><p>Write down and say aloud your absolute admission: "I have lost control over gambling, and I choose to break the cycle today."</p></div></li>
+                    <li class="step-item"><span class="step-number">2</span><div class="step-text"><h4>National Self-Exclusion Submission</h4><p>Locate your local or national government gambling registry and file for immediate, permanent self-exclusion.</p></div></li>
+                    <li class="step-item"><span class="step-number">3</span><div class="step-text"><h4>WLAN Router Category Blocking</h4><p>Access your home internet router settings and block the entire "Gambling" and "Betting" site categories across all local devices.</p></div></li>
+                    <li class="step-item"><span class="step-number">4</span><div class="step-text"><h4>Local Device Software Interception</h4><p>Install system-level blocking software on your primary smartphone to restrict gambling protocols.</p></div></li>
+                    <li class="step-item"><span class="step-number">5</span><div class="step-text"><h4>Secondary Device Auditing</h4><p>Install matching blocking utilities on all old laptops, work computers, and backup tablets.</p></div></li>
+                    <li class="step-item"><span class="step-number">6</span><div class="step-text"><h4>Offshore Account Termination</h4><p>Manually email support desks of crypto-based or unregulated offshore casinos requesting immediate account deletion.</p></div></li>
+                    <li class="step-item"><span class="step-number">7</span><div class="step-text"><h4>App Ecosystem Elimination</h4><p>Completely delete casino apps, real-time sports tickers, stock tracking utilities, and crypto exchange apps from your phone.</p></div></li>
+                    <li class="step-item"><span class="step-number">8</span><div class="step-text"><h4>Digital Media Purification</h4><p>Unfollow, mute, and block all casino streamers, betting tipsters, and gambling content creators on all video and social platforms.</p></div></li>
+                    <li class="step-item"><span class="step-number">9</span><div class="step-text"><h4>Keyword Inversion Filters</h4><p>Set up strict email filters to automatically delete messages containing keywords like "bonus", "free spins", "wager", or "betting".</p></div></li>
+                    <li class="step-item"><span class="step-number">10</span><div class="step-text"><h4>ATM Cash Restriction</h4><p>Log into your banking portal and drop your daily ATM cash withdrawal limits to the absolute bare minimum allowed.</p></div></li>
+                    <li class="step-item"><span class="step-number">11</span><div class="step-text"><h4>Credit Line Deactivation</h4><p>Cancel physical credit cards entirely, reverting strictly to a basic debit card system.</p></div></li>
+                    <li class="step-item"><span class="step-number">12</span><div class="step-text"><h4>Digital Wallet Interdiction</h4><p>Freeze or permanently close digital payment gateway accounts to sever the transaction link to online providers.</p></div></li>
+                    <li class="step-item"><span class="step-number">13</span><div class="step-text"><h4>The Physical Cash Framework</h4><p>Shift to using physical, envelope-budgeted cash for essential weekly items like groceries and fuel.</p></div></li>
+                    <li class="step-item"><span class="step-number">14</span><div class="step-text"><h4>The Financial Confession</h4><p>Disclose the true, unvarnished state of your current finances to one trusted individual without hiding any losses.</p></div></li>
+                    <li class="step-item"><span class="step-number">15</span><div class="step-text"><h4>Account Monitoring Delegation</h4><p>Provide temporary read-only access or bank statement auditing permissions to your chosen trusted confidant.</p></div></li>
+                    <li class="step-item"><span class="step-number">16</span><div class="step-text"><h4>Crisis Contact Compilation</h4><p>Save local certified gambling support phone lines into your phone contacts under a clear emergency label.</p></div></li>
+                    <li class="step-item"><span class="step-number">17</span><div class="step-text"><h4>Geographic Route Restructuring</h4><p>Alter your daily commute paths to completely avoid driving past physical betting shops or casinos.</p></div></li>
+                    <li class="step-item"><span class="step-number">18</span><div class="step-text"><h4>The 24-Hour Commitment Contract</h4><p>Every single morning upon waking up, sign a mental contract: "Just for the next 24 hours, I will not place a bet."</p></div></li>
+                    <li class="step-item"><span class="step-number">19</span><div class="step-text"><h4>Urge Tracking Initiation</h4><p>Begin a daily log book tracking exactly when, where, and why a physical urge to gamble manifests.</p></div></li>
+                    <li class="step-item"><span class="step-number">20</span><div class="step-text"><h4>The High-Exertion Intercept</h4><p>When an intense urge strikes, instantly execute 15 minutes of high-intensity physical movement to override the neurological loop.</p></div></li>
+                    <li class="step-item"><span class="step-number">21</span><div class="step-text"><h4>Crypto Storage Disruption</h4><p>Delete software wallets and securely hand over hardware ledger keys to someone else to eliminate access to crypto casinos.</p></div></li>
+                    <li class="step-item"><span class="step-number">22</span><div class="step-text"><h4>Nighttime Device Separation</h4><p>Charge your phone outside of the bedroom entirely to stop middle-of-the-night or early morning impulse betting.</p></div></li>
+                    <li class="step-item"><span class="step-number">23</span><div class="step-text"><h4>Social Boundary Enforcement</h4><p>Explicitly inform your friends that you are no longer participating in friendly wagers, office pools, or card games.</p></div></li>
+                    <li class="step-item"><span class="step-number">24</span><div class="step-text"><h4>Identification Document Vaulting</h4><p>Store your identity documents (needed for online account creation and verification) in a secure place managed by a loved one.</p></div></li>
+                    <li class="step-item"><span class="step-number">25</span><div class="step-text"><h4>Milestone One Recognition</h4><p>Mark 7 consecutive days of absolute freedom from gambling, logging the physical improvements in your stress levels.</p></div></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- PILLAR 2 -->
+        <div class="pillar">
+            <div class="pillar-header p2" onclick="togglePillar('p2-content')">
+                <span>Phase 2: Cognitive Restructuring & Neurochemistry (Steps 26-50)</span>
+                <span>Expand / Collapse ▼</span>
+            </div>
+            <div id="p2-content" class="pillar-content">
+                <ul class="steps-list">
+                    <li class="step-item"><span class="step-number">26</span><div class="step-text"><h4>Dopamine Spike Analysis</h4><p>Understand that your brain is addicted to the anticipation of the win, not the actual reward itself.</p></div></li>
+                    <li class="step-item"><span class="step-number">27</span><div class="step-text"><h4>Dismantling the Gambler's Fallacy</h4><p>Accept the mathematical truth that previous random events have absolutely zero influence on future outcomes.</p></div></li>
+                    <li class="step-item"><span class="step-number">28</span><div class="step-text"><h4>The House Edge Realization</h4><p>Acknowledge that casino games are software designed for long-term financial extraction; winning consistently is mathematically impossible.</p></div></li>
+                    <li class="step-item"><span class="step-number">29</span><div class="step-text"><h4>Implementing the HALT Framework</h4><p>When an urge arrives, diagnose yourself immediately: Am I Hungry, Angry, Lonely, or Tired?</p></div></li>
+                    <li class="step-item"><span class="step-number">30</span><div class="step-text"><h4>Mastering Urge Surfing</h4><p>Treat cravings like an ocean wave: observe the craving peak, do not fight it, breathe through it, and let it pass.</p></div></li>
+                    <li class="step-item"><span class="step-number">31</span><div class="step-text"><h4>Burial of the Chasing Illusion</h4><p>Write this statement down: "I can never win back what has been lost. Trying to do so is a guaranteed mathematical trap."</p></div></li>
+                    <li class="step-item"><span class="step-number">32</span><div class="step-text"><h4>Identifying Emotional Triggers</h4><p>Isolate whether you turn to gambling as an escape from boredom, a numbing agent for stress, or a shortcut to excitement.</p></div></li>
+                    <li class="step-item"><span class="step-number">33</span><div class="step-text"><h4>Cognitive Thought Reframing</h4><p>Actively change internal dialogue from "I might win today" to "The system is built to take my money today."</p></div></li>
+                    <li class="step-item"><span class="step-number">34</span><div class="step-text"><h4>Emotional Anchoring</h4><p>Write down a brutal description of how you felt during your lowest financial loss, reading it when temptation surfaces.</p></div></li>
+                    <li class="step-item"><span class="step-number">35</span><div class="step-text"><h4>The Emergency Stimulus Kit</h4><p>Keep a physical list of sensory-shifting actions (like holding ice cubes or taking cold showers) to reset intense cravings.</p></div></li>
+                    <li class="step-item"><span class="step-number">36</span><div class="step-text"><h4>Frontal Lobe Strengthening</h4><p>Engage in 5 minutes of focused daily breathing exercises to build up your prefrontal cortex's impulse control strength.</p></div></li>
+                    <li class="step-item"><span class="step-number">37</span><div class="step-text"><h4>Loss Visualization Exercises</h4><p>Visualize the practical items (rent, gifts, quality food) that your lost capital could have safely secured instead.</p></div></li>
+                    <li class="step-item"><span class="step-number">38</span><div class="step-text"><h4>Emotional Ventilation</h4><p>Speak or write out anger, shame, and frustration directly instead of trying to bury those feelings inside a gaming session.</p></div></li>
+                    <li class="step-item"><span class="step-number">39</span><div class="step-text"><h4>Self-Identity Realignment</h4><p>Stop labelling yourself as a "hopeless gambler." Start seeing yourself as a "person executing an active recovery plan."</p></div></li>
+                    <li class="step-item"><span class="step-number">40</span><div class="step-text"><h4>Severing Toxic Social Influences</h4><p>Walk away from connections who minimize the dangers of gambling or encourage regular betting behaviors.</p></div></li>
+                    <li class="step-item"><span class="step-number">41</span><div class="step-text"><h4>Delayed Gratification Exercises</h4><p>Intentionally delay minor everyday purchases by 48 hours to retrain your brain to accept patience.</p></div></li>
+                    <li class="step-item"><span class="step-number">42</span><div class="step-text"><h4>Shedding Retrospective Guilt</h4><p>Understand that you cannot change past financial errors. Your only field of control is what you choose to do right now.</p></div></li>
+                    <li class="step-item"><span class="step-number">43</span><div class="step-text"><h4>Analyzing the Core Addiction Purpose</h4><p>Determine what role gambling played in your life. Was it a distraction, an escape, a fantasy world, or a numbing agent?</p></div></li>
+                    <li class="step-item"><span class="step-number">44</span><div class="step-text"><h4>Absolute Radical Responsibility</h4><p>Stop blaming external bad luck, casinos, or stress. Own your actions completely to reclaim your personal power.</p></div></li>
+                    <li class="step-item"><span class="step-number">45</span><div class="step-text"><h4>Internal Affirmation Coding</h4><p>Remind yourself daily: "My peace of mind and my hard-earned capital are far more valuable than any digital casino algorithm."</p></div></li>
+                    <li class="step-item"><span class="step-number">46</span><div class="step-text"><h4>High-Risk Time Block Scheduling</h4><p>Pre-schedule engaging, safe activities during evening windows when you historically experienced your worst betting sessions.</p></div></li>
+                    <li class="step-item"><span class="step-number">47</span><div class="step-text"><h4>Mental Crisis Dry Runs</h4><p>Mentally rehearse exactly how you will successfully navigate through an unexpected, sudden high-pressure urge.</p></div></li>
+                    <li class="step-item"><span class="step-number">48</span><div class="step-text"><h4>Radical Self-Forgiveness</h4><p>Process your mistakes and forgive yourself. Holding onto self-hatred often fuels the emotional cycle that triggers a relapse.</p></div></li>
+                    <li class="step-item"><span class="step-number">49</span><div class="step-text"><h4>Appreciating Mental Stillness</h4><p>Acknowledge and sit with the calm, quiet feeling of no longer constantly calculating sports statistics or betting odds in your head.</p></div></li>
+                    <li class="step-item"><span class="step-number">50</span><div class="step-text"><h4>Midpoint Psychological Audit</h4><p>Reflect deeply on the behavioral shifts you have successfully integrated over the last few weeks.</p></div></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- PILLAR 3 -->
+        <div class="pillar">
+            <div class="pillar-header p3" onclick="togglePillar('p3-content')">
+                <span>Phase 3: Financial Reconstruction & Structural Routine (Steps 51-75)</span>
+                <span>Expand / Collapse ▼</span>
+            </div>
+            <div id="p3-content" class="pillar-content">
+                <ul class="steps-list">
+                    <li class="step-item"><span class="step-number">51</span><div class="step-text"><h4>The Financial Ledger of Truth</h4><p>List every debt, interest rate, credit balance, and missed payment down to the exact cent on paper.</p></div></li>
+                    <li class="step-item"><span class="step-number">52</span><div class="step-text"><h4>Locating Certified Credit Counseling</h4><p>Research non-profit, non-judgmental debt counseling services run by local charities or state boards.</p></div></li>
+                    <li class="step-item"><span class="step-number">53</span><div class="step-text"><h4>Creditor Boundary Communication</h4><p>Send a standard formal notice to creditors outlining your intention to pay via a structured, controlled settlement map.</p></div></li>
+                    <li class="step-item"><span class="step-number">54</span><div class="step-text"><h4>Protected Account Isolation</h4><p>Ensure your primary checking account is set up to block collection agencies from draining funds required for basic rent and food.</p></div></li>
+                    <li class="step-item"><span class="step-number">55</span><div class="step-text"><h4>Granular Outflow Tracking</h4><p>Document every daily cash expense, tracking cash leaks down to minor purchases like coffee or transit passes.</p></div></li>
+                    <li class="step-item"><span class="step-number">56</span><div class="step-text"><h4>Subscription Base Purging</h4><p>Cancel unnecessary memberships to allocate that capital directly toward paying off debt.</p></div></li>
+                    <li class="step-item"><span class="step-number">57</span><div class="step-text"><h4>Sustainable Repayment Micro-Structuring</h4><p>Set up automated, small debt payments that protect your baseline survival needs without causing financial stress.</p></div></li>
+                    <li class="step-item"><span class="step-number">58</span><div class="step-text"><h4>Absolute Prohibition of Emergency Loans</h4><p>Establish an ironclad rule: never take high-interest payday loans or short-term personal lines of credit.</p></div></li>
+                    <li class="step-item"><span class="step-number">59</span><div class="step-text"><h4>Restoring the Value of Currency</h4><p>Re-evaluate the true real-world effort behind money by comparing losses to hours of physical labor required to earn it back.</p></div></li>
+                    <li class="step-item"><span class="step-number">60</span><div class="step-text"><h4>Sleep Schedule Standardization</h4><p>Keep a rigid, predictable sleep-wake routine to regulate emotional control and brain health.</p></div></li>
+                    <li class="step-item"><span class="step-number">61</span><div class="step-text"><h4>Blood Sugar Stabilization</h4><p>Eat balanced, nutritious meals to prevent sudden energy dips that erode your prefrontal cortex's self-control.</p></div></li>
+                    <li class="step-item"><span class="step-number">62</span><div class="step-text"><h4>Exercise-Induced Neurogenesis</h4><p>Commit to physical exercise 3 times a week to naturally replace missing dopamine levels safely.</p></div></li>
+                    <li class="step-item"><span class="step-number">63</span><div class="step-text"><h4>Re-engaging Authentic Hobbies</h4><p>Pick up creative activities you enjoyed before your addiction took over, such as reading, music, or hands-on crafts.</p></div></li>
+                    <li class="step-item"><span class="step-number">64</span><div class="step-text"><h4>Predictive Weekly Time Management</h4><p>Map out your upcoming week every Sunday night to prevent open, unassigned time blocks that invite intrusive thoughts.</p></div></li>
+                    <li class="step-item"><span class="step-number">65</span><div class="step-text"><h4>Consistent Accountability Check-Ins</h4><p>Attend scheduled events regularly to practice showing up consistently for people who care about you.</p></div></li>
+                    <li class="step-item"><span class="step-number">66</span><div class="step-text"><h4>Professional Focus Redirection</h4><p>Channel your mental energy toward improving your current work performance, focusing on professional skill advancement.</p></div></li>
+                    <li class="step-item"><span class="step-number">67</span><div class="step-text"><h4>Nature-Based Cortisol Management</h4><p>Spend time outdoors regularly to naturally lower physical stress, anxiety, and lingering system tension.</p></div></li>
+                    <li class="step-item"><span class="step-number">68</span><div class="step-text"><h4>Healthy Reward Integration</h4><p>Use a small percentage of your documented savings to treat yourself to simple, helpful rewards like a quality meal.</p></div></li>
+                    <li class="step-item"><span class="step-number">69</span><div class="step-text"><h4>Living Space De-cluttering</h4><p>Clean and organize your immediate physical room; an organized environment helps foster an organized mind.</p></div></li>
+                    <li class="step-item"><span class="step-number">70</span><div class="step-text"><h4>Entertainment Stream Selection</h4><p>Avoid movies, books, or media that glorify casino lifestyle, high-stakes poker, or overnight sports wealth.</p></div></li>
+                    <li class="step-item"><span class="step-number">71</span><div class="step-text"><h4>Tax Compliance Auditing</h4><p>Organize your financial paperwork and clean up historical taxes to remove background legal stress.</p></div></li>
+                    <li class="step-item"><span class="step-number">72</span><div class="step-text"><h4>Frustration Tolerance Conditioning</h4><p>Practice navigating everyday life inconveniences calmly without seeking an instant escape route.</p></div></li>
+                    <li class="step-item"><span class="step-number">73</span><div class="step-text"><h4>The Seed Savings Fund</h4><p>Put aside a small amount of money in a separate, hard-to-access account to start rebuilding a real financial foundation.</p></div></li>
+                    <li class="step-item"><span class="step-number">74</span><div class="step-text"><h4>Milestone Two Celebration</h4><p>Celebrate 50 full days of complete freedom from gambling, taking note of how your relationships have improved.</p></div></li>
+                    <li class="step-item"><span class="step-number">75</span><div class="step-text"><h4>Financial Clarity Integration</h4><p>Appreciate the quiet confidence of looking at your bank account without the fear of seeing unexpected zero balances.</p></div></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- PILLAR 4 -->
+        <div class="pillar">
+            <div class="pillar-header p4" onclick="togglePillar('p4-content')">
+                <span>Phase 4: Social Integration & Long-Term Autonomy (Steps 76-100)</span>
+                <span>Expand / Collapse ▼</span>
+            </div>
+            <div id="p4-content" class="pillar-content">
+                <ul class="steps-list">
+                    <li class="step-item"><span class="step-number">76</span><div class="step-text"><h4>Peer Support Meeting Entry</h4><p>Attend a local or online community support meeting focused on problem gambling recovery.</p></div></li>
+                    <li class="step-item"><span class="step-number">77</span><div class="step-text"><h4>Active Recovery Listening</h4><p>Listen closely to the real-world stories of long-term recovering individuals to keep your internal defenses sharp.</p></div></li>
+                    <li class="step-item"><span class="step-number">78</span><div class="step-text"><h4>Professional Consultation Counseling</h4><p>Begin working with a certified professional addictions counselor to guide your long-term personal growth.</p></div></li>
+                    <li class="step-item"><span class="step-number">79</span><div class="step-text"><h4>Relationship Trust Restoration</h4><p>Engage in direct, compassionate communication with loved ones to gradually repair trust fractured during active addiction.</p></div></li>
+                    <li class="step-item"><span class="step-number">80</span><div class="step-text"><h4>Stopping Co-Dependent Financial Bailing</h4><p>Instruct family members never to cover your financial emergencies or pay off your personal bills under any circumstances.</p></div></li>
+                    <li class="step-item"><span class="step-number">81</span><div class="step-text"><h4>Defining Your Accountability Partner</h4><p>Choose an honest friend or support mentor whom you promise to call instantly if you ever face a sudden crisis urge.</p></div></li>
+                    <li class="step-item"><span class="step-number">82</span><div class="step-text"><h4>Deep Internal Root Analysis</h4><p>Explore the deeper psychological vulnerabilities or past events that you previously tried to mask through gambling habits.</p></div></li>
+                    <li class="step-item"><span class="step-number">83</span><div class="step-text"><h4>Living a Life of Absolute Honesty</h4><p>Commit to total, everyday honesty in all areas of life, eliminating small white lies that erode integrity.</p></div></li>
+                    <li class="step-item"><span class="step-number">84</span><div class="step-text"><h4>Developing an Emergency Safety Protocol</h4><p>Write down a clear survival plan detailing actions to take if an accidental slip-up occurs, ensuring you can stop a full relapse.</p></div></li>
+                    <li class="step-item"><span class="step-number">85</span><div class="step-text"><h4>Handling Financial Conversations</h4><p>Learn to remain completely unbothered when people around you discuss crypto spikes, stock wins, or sports betting slips.</p></div></li>
+                    <li class="step-item"><span class="step-number">86</span><div class="step-text"><h4>Empathy-Driven Perspective Building</h4><p>Reflect on the emotional toll your past behavior took on others, letting that understanding strengthen your recovery.</p></div></li>
+                    <li class="step-item"><span class="step-number">87</span><div class="step-text"><h4>Constructing a Three-Year Lifecycle Plan</h4><p>Outline realistic personal, professional, and health milestones you want to achieve over the next three years.</p></div></li>
+                    <li class="step-item"><span class="step-number">88</span><div class="step-text"><h4>Practicing Daily Mindful Presence</h4><p>Focus your attention on your current daily actions instead of worrying about past mistakes or future anxieties.</p></div></li>
+                    <li class="step-item"><span class="step-number">89</span><div class="step-text"><h4>Quarterly Behavioral Self-Audits</h4><p>Review your recovery journal every three months to catch subtle shifts in mood or routine before they turn into risky habits.</p></div></li>
+                    <li class="step-item"><span class="step-number">90</span><div class="step-text"><h4>Evaluating Your Social Circle</h4><p>Gently distance yourself from relationships that bring toxicity or chaos into your life, protecting your mental peace.</p></div></li>
+                    <li class="step-item"><span class="step-number">91</span><div class="step-text"><h4>Anonymous Contribution to the Community</h4><p>Share your experiences and encouraging thoughts in online support forums to offer hope to beginners starting out.</p></div></li>
+                    <li class="step-item"><span class="step-number">92</span><div class="step-text"><h4>Accepting the "Controlled Betting" Reality</h4><p>Accept the clinical reality that a brain once wired for gambling can never gamble casually again. Total abstinence is your shield.</p></div></li>
+                    <li class="step-item"><span class="step-number">93</span><div class="step-text"><h4>Voluntary Account Transparency</h4><p>Continue sharing your financial records with your partner or mentor to maintain openness and trust.</p></div></li>
+                    <li class="step-item"><span class="step-number">94</span><div class="step-text"><h4>Developing Emotional Resilience</h4><p>Learn to process life's natural setbacks and disappointments without using self-destructive behaviors to escape.</p></div></li>
+                    <li class="step-item"><span class="step-number">95</span><div class="step-text"><h4>Achieving a Deep Identity Shift</h4><p>Let go of your old image as a gambler. Embrace your true identity: a focused, free individual moving forward.</p></div></li>
+                    <li class="step-item"><span class="step-number">96</span><div class="step-text"><h4>Observing Financial Rebirth</h4><p>Look at your growing savings with pride, knowing every cent represents honest work and real self-control.</p></div></li>
+                    <li class="step-item"><span class="step-number">97</span><div class="step-text"><h4>The Daily Gratitude Practice</h4><p>Write down three positive aspects of your life that would be destroyed if you chose to return to gambling.</p></div></li>
+                    <li class="step-item"><span class="step-number">98</span><div class="step-text"><h4>Understanding Lifelong Vigilance</h4><p>Acknowledge that old addictive habits can remain dormant. Stay alert and protect your progress through consistent daily habits.</p></div></li>
+                    <li class="step-item"><span class="step-number">99</span><div class="step-text"><h4>Reflecting on Your Journey</h4><p>Look back at the obstacles you have overcome, honoring the dedication and strength it took to change your life.</p></div></li>
+                    <li class="step-item"><span class="step-number">100</span><div class="step-text"><h4>Step 100: Absolute Autonomy</h4><p>You have reclaimed complete control of your mind, time, and money. Walk forward into your future with confidence and peace.</p></div></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Completely Anonymous. Independent Hub.</p>
+    </footer>
+
+    <script>
+        function togglePillar(id) {
+            const block = document.getElementById(id);
+            if (!block) return;
+            
+            const currentDisplay = window.getComputedStyle(block).display;
+            
+            if (currentDisplay === "block") {
+                block.style.display = "none";
+            } else {
+                block.style.display = "block";
+            }
+        }
+    </script>
+</body>
+</html>
