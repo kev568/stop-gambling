@@ -1,0 +1,111 @@
+<title>Krakenfaust</title>
+<style>
+@font-face {
+  font-family: 'Black Ops One';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(@font:BlackOpsOne-400-1.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Black Ops One';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(@font:BlackOpsOne-400-2.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Black Ops One';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(@font:BlackOpsOne-400-3.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(@font:BarlowCondensed-400-1.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(@font:BarlowCondensed-600-1.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(@font:BarlowCondensed-700-1.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(@font:BarlowCondensed-400-2.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(@font:BarlowCondensed-600-2.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(@font:BarlowCondensed-700-2.woff2) format('woff2');
+}
+</style>
+<style>
+/* Layout: a full-window WebGL canvas with a 2D HUD canvas on top; every menu and HUD element is drawn on the overlay. */
+:root{
+  --abyss:#03111c;        /* page ground: deep water */
+  --legion-red:#c2231f;   /* enemy accent */
+  --sonar:#39d4ff;        /* player tech accent */
+  --bone:#e8e2d2;         /* text */
+  --font-display:'Black Ops One', Impact, 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --font-ui:'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--abyss);color:var(--bone);font-family:var(--font-ui);overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+#stage{position:relative;width:100%;height:100%;background:var(--abyss);overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#game{background:var(--abyss)}
+#ui{background:transparent}
+#ui:focus-visible{outline:2px solid var(--sonar);outline-offset:-2px}
+#fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding-block:24px;padding-inline:16px;text-align:center;font-size:18px;line-height:1.5}
+#fallback p{max-width:38em}
+noscript #fallback{display:flex}
+.fontprobe{position:absolute;left:-9999px;top:0;font-size:16px;opacity:0}
+</style>
+<div id="stage">
+  <canvas id="game"></canvas>
+  <canvas id="ui" tabindex="0" aria-label="Krakenfaust"></canvas>
+  <span class="fontprobe" style="font-family:'Black Ops One'">K</span><span class="fontprobe" style="font-family:'Barlow Condensed'">K</span>
+  <noscript><div id="fallback"><p>Krakenfaust needs JavaScript and WebGL to run. / Krakenfaust braucht JavaScript und WebGL.</p></div></noscript>
+</div>
+
+<script>
+/**
+ * @license
+ * Copyright 2010-2021 Three.js Authors
+ * SPDX-License-Identifier: MIT
+ */
+@@THREE@@
+
+</script>
+<script>
+(function(){
+@@GAME@@
+})();
+</script>
+
