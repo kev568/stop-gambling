@@ -105,6 +105,7 @@ const Title = {
 };
 
 // ---------- screens ----------
+function withExtras(base, extras) { return base.concat(extras || []).map((it, i) => ({ it, i })).sort((a, b) => ((a.it.order ?? 60) - (b.it.order ?? 60)) || (a.i - b.i)).map(x => x.it); }
 Screens.notice = {
   enter() { this.menu = new Menu([{ label: () => t('noticeOk'), action: () => { G.settings.seenNotice = true; saveSettings(); setState(G.returnTo === 'options' ? 'options' : 'title'); } }], { x: 330, y: 452, w: 300 }); },
   update(dt) { Title.update(dt); this.menu.update(); },
@@ -114,16 +115,17 @@ Screens.notice = {
 Screens.title = {
   enter() {
     if (!Title.built) Title.build(); Title.focus = -1; Sound.setIntensity(0);
-    this.menu = new Menu([
-      { label: () => t('continue'), hidden: () => !G.progress.campaign, action: () => { const cpn = G.progress.campaign; G.mode = cpn.mode || 'solo'; G.charIds = cpn.charIds; G.missionIdx = cpn.missionIdx; G.score = cpn.score || 0; setState('briefing'); } },
-      { label: () => t('newGame'), action: () => { G.mode = 'solo'; G.score = 0; G.missionIdx = 0; G.selectIndex = 0; G.fromMissionSelect = false; G.hordeNext = false; setState('select'); } },
-      { label: () => t('coop'), action: () => { G.mode = 'coop'; G.score = 0; G.missionIdx = 0; G.selectIndex = 0; G.fromMissionSelect = false; G.hordeNext = false; setState('select'); } },
-      { label: () => t('missions'), action: () => setState('missions') },
-      { label: () => t('horde'), hint: () => t('hordeDesc') + (G.progress.bestWave ? '  ·  ' + t('bestWave') + ': ' + G.progress.bestWave : ''), action: () => { G.mode = 'solo'; G.score = 0; G.selectIndex = 0; G.hordeNext = true; setState('select'); } },
-      { label: () => t('options'), action: () => { G.returnTo = 'title'; setState('options'); } },
-      { label: () => t('credits'), action: () => setState('credits') },
-      { label: () => t('quit'), hidden: () => !G.electron, action: () => { if (window.kfBridge) window.kfBridge.quit(); } },
-    ], { x: 80, y: 250, w: 380, lineH: 38 });
+    this.menu = new Menu(withExtras([
+      { order: 10, label: () => t('continue'), hidden: () => !G.progress.campaign, action: () => { const cpn = G.progress.campaign; G.mode = cpn.mode || 'solo'; G.charIds = cpn.charIds; G.missionIdx = cpn.missionIdx; G.score = cpn.score || 0; G.fromMissionSelect = false; Hooks.emit('campaignLoad', cpn); setState('briefing'); } },
+      { order: 20, label: () => t('newGame'), action: () => { G.mode = 'solo'; G.score = 0; G.missionIdx = 0; G.selectIndex = 0; G.fromMissionSelect = false; G.hordeNext = false; setState('select'); } },
+      { order: 30, label: () => t('coop'), action: () => { G.mode = 'coop'; G.score = 0; G.missionIdx = 0; G.selectIndex = 0; G.fromMissionSelect = false; G.hordeNext = false; setState('select'); } },
+      { order: 40, label: () => t('missions'), action: () => setState('missions') },
+      { order: 50, label: () => t('horde'), hint: () => t('hordeDesc') + (G.progress.bestWave ? '  ·  ' + t('bestWave') + ': ' + G.progress.bestWave : ''), action: () => { G.mode = 'solo'; G.score = 0; G.selectIndex = 0; G.hordeNext = true; setState('select'); } },
+      { order: 80, label: () => t('options'), action: () => { G.returnTo = 'title'; setState('options'); } },
+      { order: 90, label: () => t('credits'), action: () => setState('credits') },
+      { order: 99, label: () => t('quit'), hidden: () => !G.electron, action: () => { if (window.kfBridge) window.kfBridge.quit(); } },
+    ], Menus.title), { x: 80, y: 250, w: 380, lineH: 38 });
+    this.menu.lineH = Math.min(38, Math.floor(270 / Math.max(1, this.menu.items.filter(i => !(i.hidden && i.hidden())).length)));
   },
   update(dt) { Title.update(dt); this.menu.update(); if (Input.jp('F9')) exportStoreAssets(); },
   draw(c) { uiBegin('fit'); drawMenuBackdrop(c); drawLogo(c, 76, 150, 58); text(c, t('tagline'), 80, 186, { font: FU(20), color: UI_COL.dim }); this.menu.draw(c); drawVersionLine(c); if (G.progress.best.some(b => b > 0)) text(c, t('highscore') + ': ' + fmtNum(G.progress.best.reduce((a, b) => a + b, 0)), 80, UH - 20, { font: FU(16), color: UI_COL.dim }); },
@@ -147,8 +149,8 @@ Screens.select = {
     Sound.play('ui_ok'); G.charIds[G.selectIndex] = this.ids[this.i];
     if (G.mode === 'coop' && G.selectIndex === 0) { G.selectIndex = 1; this.enter(); return; }
     if (G.hordeNext) { G.hordeNext = false; startMission(HORDE); return; }
-    if (!G.fromMissionSelect) { G.progress.campaign = { mode: G.mode, charIds: G.charIds.slice(), missionIdx: G.missionIdx, score: G.score }; saveProgress(); }
-    setState('briefing');
+    if (!G.fromMissionSelect) { G.progress.campaign = Hooks.filter('campaignSave', { mode: G.mode, charIds: G.charIds.slice(), missionIdx: G.missionIdx, score: G.score }); saveProgress(); }
+    if (!G.fromMissionSelect && G.missionIdx === 0) Flow.begin('start', { missionIdx: 0 }); else setState('briefing');
   },
   draw(c) {
     uiBegin('fit'); drawMenuBackdrop(c);
@@ -240,9 +242,9 @@ Screens.stats = {
   enter(arg) {
     this.t = 0; this.data = arg; Sound.setIntensity(0); Sound.play('clear'); Input.releaseLock();
     const last = G.missionIdx >= MISSIONS.length - 1; const horde = !!arg.horde;
-    const items = horde ? [{ label: () => t('horde'), action: () => { G.hordeNext = false; startMission(HORDE); } }] : [{ label: () => last ? t('ending') : t('nextMission'), action: () => { if (last) setState('ending'); else { G.missionIdx++; if (!G.fromMissionSelect) { G.progress.campaign = { mode: G.mode, charIds: G.charIds.slice(), missionIdx: G.missionIdx, score: G.score }; saveProgress(); } setState('briefing'); } } }];
+    const items = horde ? [{ label: () => t('horde'), action: () => { G.hordeNext = false; startMission(HORDE); } }] : [{ label: () => last ? t('ending') : t('nextMission'), action: () => { if (last) setState('ending'); else { G.missionIdx++; if (!G.fromMissionSelect) { G.progress.campaign = Hooks.filter('campaignSave', { mode: G.mode, charIds: G.charIds.slice(), missionIdx: G.missionIdx, score: G.score }); saveProgress(); } if (G.fromMissionSelect) setState('briefing'); else Flow.begin('between', { missionIdx: G.missionIdx, prev: MISSIONS[G.missionIdx - 1] }); } } }];
     items.push({ label: () => t('tomenu'), action: () => { Title.build(); setState('title'); } });
-    this.menu = new Menu(items, { x: 80, y: 440, w: 300 });
+    this.menu = new Menu(Hooks.filter('statsMenu', items, arg), { x: 80, y: 440, w: 300 });
     this.endLines = horde || MISSIONS[G.missionIdx].id === 'core' ? [] : (MTEXT[MISSIONS[G.missionIdx].id].dialogue.end || []);
   },
   update(dt) { this.t += dt; updateWorldOnly(dt); this.menu.update(); },
@@ -292,8 +294,10 @@ function startMission(idx) {
     let src; if (i === 0) src = G.settings.p1pad && Input.connectedPads() > 0 ? new PadSource(0) : (G.isTouch ? new TouchSource() : new KBMSource()); else src = new PadSource(G.settings.p1pad ? 1 : 0);
     const p = new Player(G.charIds[i] || 'krake', src, i); const s = R3.world.start; p.spawnAt(s.pos.clone().add(V3(i * 5 - (n - 1) * 2.5, 0, 0)), s.yaw); G.players.push(p);
   }
+  Hooks.emit('playersSpawned', G.players, m);
   G.phaseIdx = -1; nextPhase();
   Sound.setIntensity(1); setState('play'); Input.releaseLock(); toast(missionName(m), 3);
+  Hooks.emit('missionStart', m);
 }
 function phaseTargets(ph) { return G.targets.filter(tg => tg.tag === ph.tag); }
 function nextPhase() {
@@ -309,8 +313,9 @@ function nextPhase() {
   if (def.music) Sound.setIntensity(def.music);
   if (def.onStart) def.onStart();
   const runId = G.runId;
-  if (def.dialogue && MTEXT[m.id]) { const lines = MTEXT[m.id].dialogue[def.dialogue]; if (lines && lines.length) setTimeout(() => { if (G.runId === runId && (G.state === 'play' || G.paused)) say(lines); }, def.type === 'boss' ? 2500 : 1200); }
+  if (def.dialogue && MTEXT[m.id]) { const lines = MTEXT[m.id].dialogue[def.dialogue]; if (lines && lines.length) Timers.after(def.type === 'boss' ? 2.5 : 1.2, () => { if (G.runId === runId && (G.state === 'play' || G.paused)) say(lines); }); }
   if (G.phaseIdx > 0) { toast(t('objective') + ': ' + objText(def), 4); Sound.play('objective'); }
+  Hooks.emit('phaseStart', def, G.phaseIdx, ph);
 }
 function spawnWaveGroup(ph) {
   const def = ph.def; if (ph.groupIdx >= def.groups.length) return;
@@ -353,19 +358,20 @@ function updatePhase(dt) {
       break;
     }
   }
-  if (ph.done === true) { toast(t('objectiveDone'), 2.5); Sound.play('objective'); addScore(800); const runId = G.runId; setTimeout(() => { if (G.runId === runId && G.phase === ph && G.state === 'play') nextPhase(); }, 1400); ph.done = 'wait'; }
+  if (ph.done === true) { toast(t('objectiveDone'), 2.5); Sound.play('objective'); addScore(800); const runId = G.runId; Timers.after(1.4, () => { if (G.runId === runId && G.phase === ph && G.state === 'play') nextPhase(); }); ph.done = 'wait'; Hooks.emit('phaseDone', def, G.phaseIdx, ph); }
 }
-function onBossDefeated(b) { addScore(3000, b.pos); G.flash = 0.8; }
+function onBossDefeated(b) { addScore(3000, b.pos); G.flash = 0.8; Hooks.emit('bossDefeated', b); }
 function hordeSpawn(n) {
   const pool = ['drone', 'diver', 'diver']; if (n >= 2) pool.push('drone', 'jet'); if (n >= 4) pool.push('heavy'); if (n >= 6) pool.push('jet', 'heavy'); if (n >= 9) pool.push('heavy', 'jetleader');
   const count = 3 + Math.floor(n * 1.4); const types = []; for (let i = 0; i < count; i++) types.push(pick(pool)); if (n % 5 === 0) types.push('heavy', 'heavy', 'jetleader');
   const p = livingPlayers()[0] || G.players[0]; const c = p ? p.pos : V3(0, 10, 0);
   const runId = G.runId;
-  types.forEach((ty, i) => { setTimeout(() => { if (G.runId !== runId || G.state !== 'play' || !G.phase || G.phase.def.type !== 'horde') return; const pos = ringPos(c, rnd(40, 60), c.y + rnd(-6, 12)); spawnEnemy(ty, pos, { wave: G.phaseIdx, hpMul: 1 + n * 0.05 }); }, i * 350); });
+  types.forEach((ty, i) => { Timers.after(i * 0.35, () => { if (G.runId !== runId || G.state !== 'play' || !G.phase || G.phase.def.type !== 'horde') return; const pos = ringPos(c, rnd(40, 60), c.y + rnd(-6, 12)); spawnEnemy(ty, pos, { wave: G.phaseIdx, hpMul: 1 + n * 0.05 }); }); });
 }
 function hordeEnd() {
   const wave = G.hordeWave || 0; const best = G.progress.bestWave || 0; const record = wave > best; if (record) G.progress.bestWave = wave; if (G.score > (G.progress.bestHorde || 0)) G.progress.bestHorde = G.score; saveProgress();
-  setState('stats', { horde: true, wave, time: G.levelTime, kills: G.kills, acc: G.shots ? G.hits / G.shots : 0, deaths: G.deaths, bonus: 0, scoreMission: G.score, noDeath: false, record });
+  const data = { horde: true, wave, time: G.levelTime, kills: G.kills, acc: G.shots ? G.hits / G.shots : 0, deaths: G.deaths, bonus: 0, scoreMission: G.score, noDeath: false, record };
+  Hooks.emit('missionEnd', data); setState('stats', data);
 }
 function missionComplete() {
   const m = G.mission; if (m.horde) { hordeEnd(); return; } const time = G.levelTime, acc = G.shots ? G.hits / G.shots : 0;
@@ -374,7 +380,8 @@ function missionComplete() {
   G.score += bonus; const scoreMission = G.score - G.scoreAtStart;
   const record = scoreMission > (G.progress.best[G.missionIdx] || 0); if (record) G.progress.best[G.missionIdx] = scoreMission;
   G.progress.unlocked = Math.max(G.progress.unlocked, Math.min(MISSIONS.length, G.missionIdx + 2)); saveProgress();
-  setState('stats', { time, kills: G.kills, acc, deaths: G.deaths, bonus, scoreMission, noDeath, record });
+  const data = { time, kills: G.kills, acc, deaths: G.deaths, bonus, scoreMission, noDeath, record, missionIdx: G.missionIdx };
+  Hooks.emit('missionEnd', data); setState('stats', data);
 }
 function updateWorldOnly(dt) { // ambience keeps running on stats/ending screens
   for (const p of G.players) if (p) { p.updateCamera(dt, false); p.model.anim(dt, p.t += dt, { speed: 0, moveDir: V3(), flash: 0, alt: 0 }); }
@@ -397,6 +404,7 @@ function updatePlay(dt) {
   for (let i = G.pickups.length - 1; i >= 0; i--) { const pk = G.pickups[i]; pk.update(dt); if (pk.dead) G.pickups.splice(i, 1); }
   for (const tg of G.targets) tg.update(dt); for (const h of G.hazards) h.update(dt);
   updatePhase(dt);
+  Hooks.emit('update', dt);
   // dialogue timing
   if (G.dialog.length) { if (G.dialogT <= 0) { G.dialogT = 3.2 + L(G.dialog[0]).length * 0.035; Sound.play('radio'); G.dialogShown = G.dialog[0]; } G.dialogT -= dt; if (G.dialogT <= 0) { G.dialog.shift(); G.dialogShown = null; } }
   else G.dialogShown = null;
@@ -409,12 +417,12 @@ function updatePlay(dt) {
 }
 let pauseMenu = null;
 function makePauseMenu() {
-  return new Menu([
+  return new Menu(withExtras([
     { label: () => t('resume'), action: () => { G.paused = false; } },
     { label: () => t('retry'), action: () => { G.paused = false; for (const p of G.players) { p.dead = false; p.respawn(G.checkpoint.pos.clone(), G.checkpoint.yaw); } } },
     { label: () => t('options'), action: () => { G.returnTo = 'pause'; G.paused = false; setState('options'); } },
-    { label: () => t('tomenu'), action: () => { G.paused = false; Title.build(); setState('title'); } },
-  ], { x: 330, y: 230, w: 300, onBack: () => { G.paused = false; } });
+    { order: 90, label: () => t('tomenu'), action: () => { G.paused = false; Hooks.emit('leaveMission'); Title.build(); setState('title'); } },
+  ], Menus.pause), { x: 330, y: 230, w: 300, onBack: () => { G.paused = false; } });
 }
 function playViews() {
   const W = view.w, H = view.h;
@@ -438,6 +446,7 @@ function drawPlayHUD(c) {
   if (G.flash > 0) { c.fillStyle = G.flashCol; c.globalAlpha = clamp(G.flash, 0, 1); c.fillRect(0, 0, view.w, view.h); c.globalAlpha = 1; }
   if (G.toastT > 0 && G.toast) { c.save(); c.globalAlpha = clamp(G.toastT, 0, 1); text(c, G.toast, view.w / 2, 66 * s + (n > 1 ? view.h / 2 - 60 * s : 0), { font: FD(22 * s), color: UI_COL.bone, align: 'center', stroke: 'rgba(0,0,0,0.7)', lw: 4 }); c.restore(); }
   if (G.bossIntro > 0 && G.boss) { const k = clamp(G.bossIntro / 3.2, 0, 1); c.save(); c.globalAlpha = Math.min(1, k * 3); c.fillStyle = 'rgba(120,10,10,0.35)'; c.fillRect(0, view.h / 2 - 50 * s, view.w, 100 * s); text(c, t('bossWarning'), view.w / 2, view.h / 2 - 14 * s, { font: FD(30 * s), color: UI_COL.red, align: 'center' }); text(c, L(G.boss.def.name).toUpperCase(), view.w / 2, view.h / 2 + 22 * s, { font: FD(24 * s), color: UI_COL.bone, align: 'center' }); text(c, L(G.boss.def.sub), view.w / 2, view.h / 2 + 42 * s, { font: FU(15 * s), color: UI_COL.dim, align: 'center' }); c.restore(); }
+  Hooks.emit('hud', c, s);
   if (G.settings.showFps) text(c, Math.round(G.fps) + ' fps', view.w - 10, 16, { font: FU(13, 700), color: UI_COL.dim, align: 'right' });
   if (G.paused) { c.fillStyle = 'rgba(2,8,12,0.7)'; c.fillRect(0, 0, view.w, view.h); uiBegin('fit'); heading(c, t('paused'), 330, 190, 40); pauseMenu.draw(c); panel(c, 600, 160, 320, 240); label(c, t('controls'), 620, 190, { color: UI_COL.sonar }); drawControlsHelp(c, 620, 214, 280); drawVersionLine(c); }
   else if (!Input.locked && !G.isTouch && !Input.lockFailed && G.players[0] && G.players[0].input.kind === 'kbm' && G.levelTime < 6) { text(c, t('lookHint'), view.w / 2, view.h - 30 * s, { font: FU(16 * s), color: UI_COL.dim, align: 'center' }); }
@@ -494,6 +503,7 @@ function drawPlayerHUD(c, p, vp, idx) {
   if (G.dialogShown && (idx === G.players.length - 1)) { const dl = G.dialogShown; const w = Math.min(560 * s, vp.w - 40 * s), x = vp.x + vp.w / 2 - w / 2 + 120 * s, y = vp.y + vp.h - 150 * s; panel(c, x, y, w, 76 * s, { accent: dl.s === 'LEGION' || dl.s === 'ADMIRAL' ? UI_COL.red : UI_COL.sonar }); const hostile = dl.s === 'LEGION' || dl.s === 'ADMIRAL'; if (CHARS[dl.s]) drawPortrait(c, dl.s, x + 36 * s, y + 38 * s, 26 * s, G.time); else drawRadioIcon(c, x + 36 * s, y + 38 * s, 26 * s, hostile); const name = CHARS[dl.s] ? CHARS[dl.s].name : t(dl.s === 'FALK' ? 'speakerFalk' : dl.s === 'ADMIRAL' ? 'speakerAdmiral' : 'speakerLegion'); text(c, name.toUpperCase(), x + 74 * s, y + 22 * s, { font: FU(13 * s, 700), color: hostile ? UI_COL.red : UI_COL.sonar }); wrapText(c, L(dl), x + 74 * s, y + 42 * s, w - 90 * s, 17 * s, { font: FU(15 * s), color: UI_COL.bone }); }
   // death overlay
   if (p.dead) { c.fillStyle = 'rgba(40,0,0,0.35)'; c.fillRect(vp.x, vp.y, vp.w, vp.h); text(c, t('contactLost'), cx, cy + 60 * s, { font: FU(20 * s, 700), color: UI_COL.bone, align: 'center' }); text(c, Math.ceil(Math.max(0, p.deadT)), cx, cy + 100 * s, { font: FD(36 * s), color: UI_COL.red, align: 'center' }); }
+  Hooks.emit('hudPlayer', c, p, vp, idx, s);
   // touch controls
   if (G.isTouch && idx === 0) {
     const btn = (id, x, y, r, glyph, col) => { Input.touchButtons.push({ id, x, y, r }); c.fillStyle = Input.touch.buttons[id] ? 'rgba(57,212,255,0.35)' : 'rgba(10,20,26,0.55)'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.strokeStyle = col || UI_COL.line; c.lineWidth = 2; c.stroke(); text(c, glyph, x, y + r * 0.35, { font: FU(r * 0.9, 700), color: UI_COL.bone, align: 'center' }); };
@@ -547,12 +557,20 @@ function takeScreenshot() {
 let lastT = 0, fpsAcc = 0, fpsN = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const dtRaw = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now; const dt = dtRaw; G.dt = dt; G.time += dt; G.frame++;
+  const dtRaw = Math.min(0.05, (now - lastT) / 1000 || 0.016); lastT = now;
+  if (G.hold) { Input.endFrame(); return; } // test harness is driving the simulation (KF.advance)
+  tick(dtRaw, true);
+}
+function tick(dt, render) {
+  G.dt = dt; G.time += dt; G.frame++;
   fpsAcc += dt; fpsN++; if (fpsAcc > 0.5) { G.fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
   Input.pollPads();
+  Timers.run();
+  Hooks.emit('frame', dt);
   const scr = Screens[G.state]; const P = G.prof || (G.prof = { update: 0, render: 0, draw: 0, n: 0 }); let tp = performance.now();
   try { if (scr && scr.update) scr.update(dt); } catch (e) { console.error(e); }
   P.update += performance.now() - tp; tp = performance.now();
+  if (!render) { Input.endFrame(); return; }
   // 3D
   if (R3.renderer) { try { const vws = scr && scr.views ? scr.views() : Title.views(); R3.renderViews(vws); } catch (e) { console.error(e); } }
   P.render += performance.now() - tp; tp = performance.now();
@@ -579,8 +597,13 @@ function boot(hot) {
     version: VERSION, G, Input, Sound, R3, FX, startMission, builders: { buildDiver, buildDrone, buildTurret, buildMine, buildUboat, buildStahlkrake, buildAdmiral, buildTarget, buildPickup, buildFighter }, Title, start: (i, id) => { if (id) G.charIds[0] = id; G.mode = 'solo'; startMission(i || 0); }, skipPhase: () => { if (G.phase) { G.phase.done = true; } }, killBoss: () => { if (G.boss) { if (G.boss.dying > 0) G.boss.dying = Math.min(G.boss.dying, 0.3); else { G.boss.state = 'fight'; G.boss.hp = 1; G.boss.hurt(10, null, null); } } },
     renderArt: (w, h, variant) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; drawKeyArt(cv.getContext('2d'), w, h, variant); return cv.toDataURL('image/png'); },
     horde: () => { G.mode = 'solo'; startMission(HORDE); }, sim: (st) => { const src = { kind: 'sim', s: Object.assign({ x: 0, y: 0, z: 0, lookX: 0, lookY: 0, fire: false, special: false }, st), state() { const o = Object.assign({}, this.s); this.s.special = false; return o; } }; for (const p of G.players) p.input = src; return src; },
-    god: (v = true) => { for (const p of G.players) p.hurt = v ? () => {} : Player.prototype.hurt; }, state: () => G.state, setState, export: exportStoreAssets, title: () => { Title.build(); setState('title'); }
+    god: (v = true) => { for (const p of G.players) p.hurt = v ? () => {} : Player.prototype.hurt; }, state: () => G.state, setState, export: exportStoreAssets, title: () => { Title.build(); setState('title'); },
+    // Fast-forward the simulation without rendering (tests). Holds the rAF loop while running; KF.release() resumes it.
+    advance: (seconds, step = 1 / 30) => { G.hold = true; const n = Math.max(1, Math.round(seconds / step)); for (let i = 0; i < n; i++) tick(step, false); return { state: G.state, time: G.time }; },
+    release: () => { G.hold = false; lastT = performance.now(); },
+    Hooks, Flow, Timers, Menus, Screens, MISSIONS, CHARS, WEAPONS, ENEMIES, t, L, Store,
   };
+  Hooks.emit('boot');
   requestAnimationFrame(frame);
 }
 if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ settings: G.settings }));
