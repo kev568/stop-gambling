@@ -358,7 +358,7 @@ function updatePhase(dt) {
       break;
     }
   }
-  if (ph.done === true) { toast(t('objectiveDone'), 2.5); Sound.play('objective'); addScore(800); const runId = G.runId; Timers.after(1.4, () => { if (G.runId === runId && G.phase === ph && G.state === 'play') nextPhase(); }); ph.done = 'wait'; Hooks.emit('phaseDone', def, G.phaseIdx, ph); }
+  if (ph.done === true) { toast(t('objectiveDone'), 2.5); Sound.play('objective'); addScore(800); const runId = G.runId; const adv = () => { if (G.runId !== runId || G.phase !== ph) return; if (G.state === 'play') nextPhase(); else if (G.state === 'options') Timers.after(0.25, adv); }; Timers.after(1.4, adv); ph.done = 'wait'; Hooks.emit('phaseDone', def, G.phaseIdx, ph); }
 }
 function onBossDefeated(b) { addScore(3000, b.pos); G.flash = 0.8; Hooks.emit('bossDefeated', b); }
 function hordeSpawn(n) {
@@ -606,6 +606,4 @@ function boot(hot) {
   Hooks.emit('boot');
   requestAnimationFrame(frame);
 }
-if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ settings: G.settings }));
-if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot); else boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
 

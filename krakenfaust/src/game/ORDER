@@ -8,3 +8,5 @@
 07_gameplay.js
 08_missions.js
 09_game.js
+10_room.js
+99_boot.js
