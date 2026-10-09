@@ -1,5 +1,6 @@
 02_lang.js
 03_core.js
+03_zext.js
 04_draw2d.js
 05_three.js
 05_zpost.js
@@ -7,3 +8,5 @@
 07_gameplay.js
 08_missions.js
 09_game.js
+10_room.js
+99_boot.js

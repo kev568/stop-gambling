@@ -72,7 +72,7 @@ function areaDamage(pos, r, dmg, owner, src) {
   if (owner === 'p') {
     for (const e of G.enemies) { if (e.dead) continue; const d = e.pos.distanceTo(pos); if (d < r + e.r) { e.hurt(dmg * (0.5 + 0.5 * (1 - d / (r + e.r))), null, src); if (src && !src.counted) { src.counted = true; G.hits++; } } }
     if (G.boss && !G.boss.dead) for (const n of G.boss.nodes()) { const d = n.pos.distanceTo(pos); if (d < r + n.r) { G.boss.hurt(dmg * 0.8, n, src); if (src && !src.counted) { src.counted = true; G.hits++; } break; } }
-    for (const tg of G.targets) { if (!tg.alive) continue; const d = tg.pos.distanceTo(pos); if (d < r + tg.r) { tg.hurt(dmg); if (src && !src.counted) { src.counted = true; G.hits++; } } }
+    for (const tg of G.targets) { if (!tg.alive) continue; const d = tg.pos.distanceTo(pos); if (d < r + tg.r) { tg.hurt(dmg, src && src.by); if (src && !src.counted) { src.counted = true; G.hits++; } } }
   } else {
     for (const p of livingPlayers()) { const d = p.pos.distanceTo(pos); if (d < r + p.r) p.hurt(dmg * D().dmg * clamp(1.2 - d / (r + p.r), 0.4, 1), pos); }
   }
@@ -119,7 +119,7 @@ const Proj = {
         if (p.owner === 'p') {
           for (const e of G.enemies) { if (e.dead || p.hit.has(e)) continue; if (segPointDist2(p.prev, p.pos, e.pos) < (e.r + p.r) ** 2) { this.onHit(p, e, null); if (p.explode) { this.detonate(p); dead = true; break; } p.hit.add(e); if (p.pierce-- <= 0) { dead = true; break; } } }
           if (!dead && G.boss && !G.boss.dead && !p.hit.has(G.boss)) { for (const n of G.boss.nodes()) { if (segPointDist2(p.prev, p.pos, n.pos) < (n.r + p.r) ** 2) { if (p.explode) { this.detonate(p); } else { G.boss.hurt(p.dmg, n, p); if (!p.counted) { p.counted = true; G.hits++; } } p.hit.add(G.boss); dead = true; break; } } }
-          if (!dead) for (const tg of G.targets) { if (!tg.alive || p.hit.has(tg)) continue; if (segPointDist2(p.prev, p.pos, tg.pos) < (tg.r + p.r) ** 2) { if (p.explode) this.detonate(p); else { tg.hurt(p.dmg); if (!p.counted) { p.counted = true; G.hits++; } FX.sprite(p.pos, V3(), 0.2, 1, 'white'); } p.hit.add(tg); dead = true; break; } }
+          if (!dead) for (const tg of G.targets) { if (!tg.alive || p.hit.has(tg)) continue; if (segPointDist2(p.prev, p.pos, tg.pos) < (tg.r + p.r) ** 2) { if (p.explode) this.detonate(p); else { tg.hurt(p.dmg, p.by); if (!p.counted) { p.counted = true; G.hits++; } FX.sprite(p.pos, V3(), 0.2, 1, 'white'); } p.hit.add(tg); dead = true; break; } }
         } else {
           for (const pl of livingPlayers()) { if (segPointDist2(p.prev, p.pos, pl.pos) < (pl.r + p.r) ** 2) { if (p.explode) this.detonate(p); else pl.hurt(p.dmg, p.prev); dead = true; break; } }
         }
@@ -130,7 +130,7 @@ const Proj = {
   onHit(p, e) { e.hurt(p.dmg, p, p); if (!p.counted) { p.counted = true; G.hits++; } FX.sprite(p.pos, V3(), 0.18, 0.9, p.color); },
   detonate(p) { FX.explode(p.pos, p.explode / 5, p.owner === 'e' ? 'red' : p.color); areaDamage(p.pos, p.explode, p.dmg, p.owner, p); p.life = 0; }
 };
-function hitscan(from, dir, maxDist, dmg, pierce, color, hex) {
+function hitscan(from, dir, maxDist, dmg, pierce, color, hex, by) {
   const hits = [];
   const consider = (obj, pos, r) => { _v1.subVectors(pos, from); const tt = _v1.dot(dir); if (tt < 0 || tt > maxDist) return; _v2.copy(from).addScaledVector(dir, tt); const d2 = _v2.distanceToSquared(pos); if (d2 < r * r) hits.push({ obj, t: tt }); };
   for (const e of G.enemies) if (!e.dead) consider(e, e.pos, e.r + 0.4);
@@ -141,9 +141,9 @@ function hitscan(from, dir, maxDist, dmg, pierce, color, hex) {
   let n = 0, counted = false;
   for (const h of hits) {
     if (h.t > endT) break;
-    if (h.obj.bossNode) { G.boss.hurt(dmg, h.obj.bossNode, null); endT = h.t + 1; }
-    else if (h.obj.alive !== undefined) { h.obj.hurt(dmg); }
-    else { h.obj.hurt(dmg, { vel: dir.clone() }, null); }
+    if (h.obj.bossNode) { G.boss.hurt(dmg, h.obj.bossNode, { by }); endT = h.t + 1; }
+    else if (h.obj.alive !== undefined) { h.obj.hurt(dmg, by); }
+    else { h.obj.hurt(dmg, { vel: dir.clone(), by }, null); }
     if (!counted) { counted = true; G.hits++; }
     const hp = from.clone().addScaledVector(dir, h.t); FX.sprite(hp, V3(), 0.2, 1.2, color);
     if (++n > pierce) { endT = h.t; break; }
@@ -164,6 +164,7 @@ class Player {
     this.model = buildFighter(charId); R3.addActor(this.model);
     this.aimPoint = V3(); this.fwd = V3(0, 0, -1); this.right = V3(1, 0, 0); this.fwd3 = V3(0, 0, -1);
     this.speedMul = 1; this.lastFire = 0;
+    Hooks.emit('playerCreated', this);
   }
   spawnAt(pos, yaw) { this.pos.copy(pos); this.vel.set(0, 0, 0); this.yaw = yaw; this.pitch = 0; this.camInit = false; this.model.visible = true; this.model.position.copy(pos); }
   get weaponDef() { return WEAPONS[this.weapon || this.ch.weapon]; }
@@ -178,8 +179,8 @@ class Player {
     if (this.dash > 0) {
       this.dash -= dt; this.pos.addScaledVector(this.dashDir, 70 * dt);
       FX.sprite(this.pos, V3(), 0.3, 2.2, 'cyan', 0, 0); FX.bubble(this.pos, 2, 1.5);
-      for (const e of G.enemies) if (!e.dead && !this.dashHit.has(e) && e.pos.distanceTo(this.pos) < e.r + 2.4) { this.dashHit.add(e); e.hurt(60, null, null); G.hits++; G.shots++; }
-      if (G.boss && !G.boss.dead && !this.dashHit.has(G.boss)) for (const n of G.boss.nodes()) if (n.pos.distanceTo(this.pos) < n.r + 2.4) { this.dashHit.add(G.boss); G.boss.hurt(60, n, null); break; }
+      for (const e of G.enemies) if (!e.dead && !this.dashHit.has(e) && e.pos.distanceTo(this.pos) < e.r + 2.4) { this.dashHit.add(e); e.hurt(60, { vel: this.dashDir.clone(), by: this, dash: true }, null); G.hits++; G.shots++; }
+      if (G.boss && !G.boss.dead && !this.dashHit.has(G.boss)) for (const n of G.boss.nodes()) if (n.pos.distanceTo(this.pos) < n.r + 2.4) { this.dashHit.add(G.boss); G.boss.hurt(60, n, { by: this, dash: true }); break; }
       this.vel.copy(this.dashDir).multiplyScalar(this.ch.speed);
     } else {
       _v1.set(0, 0, 0).addScaledVector(this.right, st.x).addScaledVector(this.fwd3, st.z).addScaledVector(V3(0, 1, 0), st.y);
@@ -221,14 +222,14 @@ class Player {
   fire() {
     const w = this.weaponDef; this.fireT = 1 / w.rate; this.flash = 1; this.alt = 1 - this.alt; this.lastFire = G.time;
     const m = this.muzzle(); _v1.subVectors(this.aimPoint, m); if (_v1.lengthSq() < 4) _v1.copy(this.fwd3); _v1.normalize();
-    if (w.hitscan) { hitscan(m, _v1.clone(), 140, w.dmg, w.pierce || 0, w.color, w.hex); G.shots++; }
+    if (w.hitscan) { hitscan(m, _v1.clone(), 140, w.dmg, w.pierce || 0, w.color, w.hex, this); G.shots++; }
     else {
       const n = w.count || 1;
       for (let i = 0; i < n; i++) {
         const d = _v1.clone();
         if (n > 1) { const off = (i - (n - 1) / 2) * w.spread; _v2.copy(this.right).multiplyScalar(off); d.add(_v2).normalize(); }
         else { d.add(_v2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(w.spread)).normalize(); }
-        Proj.spawn({ pos: m.clone(), vel: d.multiplyScalar(w.speed), dmg: w.dmg, owner: 'p', kind: w.kind, color: w.color, explode: w.explode || 0, r: w.kind === 'rocket' ? 0.5 : 0.35, life: 2.4 });
+        Proj.spawn({ pos: m.clone(), vel: d.multiplyScalar(w.speed), dmg: w.dmg, owner: 'p', kind: w.kind, color: w.color, explode: w.explode || 0, r: w.kind === 'rocket' ? 0.5 : 0.35, life: 2.4, by: this });
         G.shots++;
       }
     }
@@ -236,24 +237,27 @@ class Player {
     Sound.play('shot_' + (w.kind === 'rail' ? 'rail' : w.kind === 'mini' ? 'mini' : w.kind === 'rocket' ? 'rocket' : 'plasma'), this.index === 0 ? null : m);
     if (w.kind === 'rocket' || w.kind === 'rail') this.shake = Math.max(this.shake, 0.8);
     FX.light(m, 1.2, w.hex);
+    Hooks.emit('playerFire', this, w, m);
   }
   useSpecial() {
     this.special = this.ch.specialCd; Sound.play('special');
     if (this.ch.special === 'ink') { G.ink = 4; Sound.play('ink'); for (let i = 0; i < 18; i++) FX.smoke(this.pos.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1))), V3(rnd(-2, 2), rnd(-1, 1), rnd(-2, 2)), rnd(3, 4.5), rnd(4, 8), true); }
     else if (this.ch.special === 'dash') { this.dash = 0.32; this.dashDir.copy(this.fwd3); this.dashHit.clear(); this.inv = Math.max(this.inv, 0.6); Sound.play('dash'); this.shake = 2; }
-    else { for (let i = 0; i < 4; i++) { const d = this.fwd3.clone().addScaledVector(this.right, (i - 1.5) * 0.35).addScaledVector(V3(0, 1, 0), 0.2).normalize(); Proj.spawn({ pos: this.pos.clone().add(V3(0, -0.5, 0)), vel: d.multiplyScalar(26), dmg: 40, owner: 'p', kind: 'torpedo', color: 'yellow', explode: 6, homing: 1, turn: 3.2, life: 6, r: 0.5 }); G.shots++; } Sound.play('torpedo'); }
+    else { for (let i = 0; i < 4; i++) { const d = this.fwd3.clone().addScaledVector(this.right, (i - 1.5) * 0.35).addScaledVector(V3(0, 1, 0), 0.2).normalize(); Proj.spawn({ pos: this.pos.clone().add(V3(0, -0.5, 0)), vel: d.multiplyScalar(26), dmg: 40, owner: 'p', kind: 'torpedo', color: 'yellow', explode: 6, homing: 1, turn: 3.2, life: 6, r: 0.5, by: this }); G.shots++; } Sound.play('torpedo'); }
+    Hooks.emit('playerSpecial', this, this.ch.special);
   }
   hurt(d, fromPos) {
     if (this.inv > 0 || this.dead) return;
     if (G.ink > 0) d *= 0.5;
     if (this.shield > 0) { const s = Math.min(this.shield, d); this.shield -= s; d -= s; Sound.play('hit_metal'); FX.sprite(this.pos, V3(), 0.25, 4, 'blue', 0, 0); if (d <= 0.5) { this.inv = 0.3; return; } }
     this.hp -= d; this.inv = 0.7; this.shake = Math.max(this.shake, 2.5); this.hitT = 0.8; G.combo = 0;
+    Hooks.emit('playerHurt', this, d, fromPos);
     if (fromPos) { _v1.subVectors(fromPos, this.pos); this.hitDir = Math.atan2(_v1.dot(this.right), _v1.dot(this.fwd)); }
     Sound.play('hurt'); FX.bubble(this.pos, 5, 1.5);
     if (this.hp <= 0) this.die();
   }
-  die() { this.dead = true; this.deadT = G.mode === 'coop' ? 5 : 3; this.hp = 0; G.deaths++; G.combo = 0; FX.explode(this.pos, 1.6, 'cyan'); Sound.play('death'); this.shake = 6; this.model.visible = false; G.score = Math.max(0, G.score - 500); toast(t('deathPenalty'), 2); }
-  respawn(pos, yaw) { this.dead = false; this.hp = this.hpMax; this.inv = 2.5; this.weapon = null; this.special = 0; this.shield = 0; this.dash = 0; this.spawnAt(pos, yaw); toast(t('respawn'), 1.5); }
+  die() { this.dead = true; this.deadT = G.mode === 'coop' ? 5 : 3; this.hp = 0; G.deaths++; G.combo = 0; FX.explode(this.pos, 1.6, 'cyan'); Sound.play('death'); this.shake = 6; this.model.visible = false; G.score = Math.max(0, G.score - 500); toast(t('deathPenalty'), 2); Hooks.emit('playerDied', this); }
+  respawn(pos, yaw) { this.dead = false; this.hp = this.hpMax; this.inv = 2.5; this.weapon = null; this.special = 0; this.shield = 0; this.dash = 0; this.spawnAt(pos, yaw); toast(t('respawn'), 1.5); Hooks.emit('playerRespawned', this); }
   setWeapon(k, dur) { this.weapon = k; this.weaponT = dur; }
   updateCamera(dt, dead) {
     const cam = this.camera; cam.fov = G.settings.fov; const dist = 9 + this.ch.r * 1.5, up = V3(0, 1, 0);
@@ -354,6 +358,7 @@ class Enemy {
     if (this.def.shield && proj && proj.vel) { _v1.copy(proj.vel).normalize(); if (_v1.dot(this.aimDir) < -0.35) { d *= 0.22; Sound.play('hit_metal', this.pos); FX.sprite(this.pos.clone().addScaledVector(this.aimDir, 1.2), V3(), 0.2, 1.6, 'white'); } else Sound.play('hit', this.pos); }
     else Sound.play('hit', this.pos);
     this.hp -= d; this.hitFlash = 0.1; FX.sprite(this.pos, V3(rnd(-2, 2), rnd(-2, 2), rnd(-2, 2)), 0.25, 0.6, 'orange');
+    Hooks.emit('enemyHurt', this, d, proj, src);
     if (this.hp <= 0) this.die();
   }
   die(silentScore) {
@@ -363,6 +368,7 @@ class Enemy {
     if (this.type === 'mine') { areaDamage(this.pos, 6, 30, 'p', null); areaDamage(this.pos, 5, 22, 'e', null); }
     if (!silentScore) { G.kills++; G.combo++; G.comboT = 2.4; addScore(this.score, this.pos); }
     if (this.type !== 'mine') dropPickup(this.pos, this.type === 'heavy');
+    Hooks.emit('enemyKilled', this, !!silentScore);
   }
 }
 // ---------- lasers ----------
@@ -412,6 +418,7 @@ class Boss {
     if (this.state === 'enter' || this.dying > 0 || this.dead) return;
     if (node && node.weak) d *= 1.5;
     this.hp -= d; this.hitFlash = 0.08; Sound.play(node && node.weak ? 'hit' : 'hit_metal', node ? node.pos : this.pos);
+    Hooks.emit('bossHurt', this, d, node, src);
     FX.sprite(node ? node.pos : this.pos, V3(rnd(-3, 3), rnd(-3, 3), rnd(-3, 3)), 0.25, 1, 'orange');
     if (this.hp <= 0) { this.hp = 0; this.dying = this.kind === 'admiral' ? 4 : 3; for (const l of G.lasers) l.t = 1e9; Sound.play('explode_big', this.pos); shakeNear(this.pos, 8); for (const p of Proj.active) if (p.owner === 'e') p.life = 0; }
   }
@@ -537,6 +544,7 @@ class Pickup {
       default: p.setWeapon(this.kind, 25); Sound.play('pickup'); hudFloat(this.pos, t(WEAPONS[this.kind].label), col); break;
     }
     for (let i = 0; i < 8; i++) FX.sprite(this.pos, V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(5), 0.4, 0.7, this.kind === 'hp' ? 'cyan' : this.kind === 'score' ? 'yellow' : 'green', 0, 2);
+    Hooks.emit('pickupCollected', p, this.kind, this.pos);
   }
 }
 function dropPickup(pos, force) {
@@ -553,8 +561,8 @@ class Target {
     R3.addActor(this.model); if (o.solid !== false) WB.obstacleSphere(pos, this.r * 0.8); G.targets.push(this);
   }
   update(dt) { this.t += dt; if (this.model.anim) this.model.anim(dt, this.t); }
-  hurt(d) {
-    if (!this.alive) return; this.hp -= d; FX.sprite(this.pos.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1))), V3(), 0.2, 1, 'orange'); Sound.play('hit_metal', this.pos);
+  hurt(d, by) {
+    if (!this.alive) return; this.hp -= d; Hooks.emit('targetHurt', this, d, by); FX.sprite(this.pos.clone().add(V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1))), V3(), 0.2, 1, 'orange'); Sound.play('hit_metal', this.pos);
     if (this.hp <= 0) this.destroy();
   }
   destroy() {
@@ -566,6 +574,7 @@ class Target {
     for (let i = 0; i < 6; i++) FX.smoke(this.pos.clone().add(V3(rnd(-1, 1), rnd(0, 2), rnd(-1, 1))), V3(0, 1.5, 0), rnd(2, 4), 2.5);
     Sound.play('objective');
     if (this.onDestroy) this.onDestroy(this);
+    Hooks.emit('targetDestroyed', this);
   }
 }
 

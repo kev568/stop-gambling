@@ -21,7 +21,7 @@ function t(k, ...a) {
   for (let i = 0; i < a.length; i++) s = s.replace('{' + i + '}', a[i]);
   return s;
 }
-const L = (obj) => (obj && typeof obj === 'object') ? (obj[G.lang] ?? obj.en) : obj;
+const L = (obj) => (obj && typeof obj === 'object') ? (obj.k ? t(obj.k) : (obj[G.lang] ?? obj.en)) : obj;
 
 const Store = {
   get(k, d) { try { const v = localStorage.getItem('kf3_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
